@@ -28,14 +28,27 @@ cmake -DTD_GENERATE_SOURCE_FILES=ON "$SOURCE_DIR"
 cmake --build . -- -j$(sysctl -n hw.ncpu)
 popd
 
+CLANG="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang"
+MACOS_SYSROOT="$(xcrun --show-sdk-path --sdk macosx)"
+
 # Step 2: Build for arm64
 echo "Building for arm64..."
 ARM64_DIR="$BUILD_DIR/arm64"
 mkdir -p "$ARM64_DIR"
 pushd "$ARM64_DIR"
 
+rm -f toolchain.cmake
+echo "set(CMAKE_SYSTEM_NAME Darwin)" >> toolchain.cmake
+echo "set(CMAKE_SYSTEM_PROCESSOR aarch64)" >> toolchain.cmake
+echo "set(CMAKE_C_COMPILER ${CLANG})" >> toolchain.cmake
+echo "set(CMAKE_CXX_COMPILER ${CLANG}++)" >> toolchain.cmake
+
+export CFLAGS="-arch arm64"
+export CXXFLAGS="-arch arm64"
+
 cmake "$SOURCE_DIR" \
-    -DCMAKE_OSX_ARCHITECTURES=arm64 \
+    -DCMAKE_TOOLCHAIN_FILE="$ARM64_DIR/toolchain.cmake" \
+    -DCMAKE_OSX_SYSROOT="$MACOS_SYSROOT" \
     $options
 
 cmake --build . --target tde2e -j$(sysctl -n hw.ncpu)
@@ -47,8 +60,18 @@ X86_64_DIR="$BUILD_DIR/x86_64"
 mkdir -p "$X86_64_DIR"
 pushd "$X86_64_DIR"
 
+rm -f toolchain.cmake
+echo "set(CMAKE_SYSTEM_NAME Darwin)" >> toolchain.cmake
+echo "set(CMAKE_SYSTEM_PROCESSOR AMD64)" >> toolchain.cmake
+echo "set(CMAKE_C_COMPILER ${CLANG})" >> toolchain.cmake
+echo "set(CMAKE_CXX_COMPILER ${CLANG}++)" >> toolchain.cmake
+
+export CFLAGS="-arch x86_64"
+export CXXFLAGS="-arch x86_64"
+
 cmake "$SOURCE_DIR" \
-    -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+    -DCMAKE_TOOLCHAIN_FILE="$X86_64_DIR/toolchain.cmake" \
+    -DCMAKE_OSX_SYSROOT="$MACOS_SYSROOT" \
     $options
 
 cmake --build . --target tde2e -j$(sysctl -n hw.ncpu)
