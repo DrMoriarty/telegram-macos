@@ -662,7 +662,7 @@ public final class InlineStickerItemLayer : SimpleLayer {
             self.sourceAnimation = animation
         }
         if let animation = animation, let isPlayable = self.isPlayable, isPlayable, !stopped {
-            weak let layer: InlineStickerItemLayer? = self
+            weak var layer: InlineStickerItemLayer? = self
             let key: MultiTargetContextCache.Key = .init(key: animation.key, unique: unique)
 
             delayDisposable.set(delaySignal(MultiTargetContextCache.exists(key) || force || noDelayBeforeplay ? 0 : 0.1).start(completed: { [weak self] in

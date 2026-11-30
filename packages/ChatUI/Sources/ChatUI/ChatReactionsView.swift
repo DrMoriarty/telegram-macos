@@ -453,7 +453,7 @@ public final class ChatReactionsLayout {
             case let .stars(file, effect):
                 source = .stars(file, effect)
             }
-            weak let weakSelf = self
+            weak var weakSelf = self
             let message = self.message
             let reactionValue = self.value.value
             let avatarDisposables = DisposableSet()

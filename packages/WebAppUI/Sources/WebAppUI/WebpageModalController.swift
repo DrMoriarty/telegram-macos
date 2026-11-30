@@ -2119,7 +2119,7 @@ public class WebpageModalController: ModalViewController, WKNavigationDelegate, 
                 kSecAttrAccount: "bot_id_\(botPeer.id.toInt64())"
             ];
             
-            weak let controller = self
+            weak var controller = self
             
             
             DispatchQueue.global().async {
