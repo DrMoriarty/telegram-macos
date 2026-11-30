@@ -15,6 +15,14 @@ import InputDataUI
 
 
 
+private func currentCameraAccess() -> Bool {
+    if #available(macOS 10.14, *) {
+        return AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+    } else {
+        return true
+    }
+}
+
 private final class DesktopCaptureListArguments {
     let selectDesktop:(DesktopCaptureSourceMac, DesktopCaptureSourceManagerMac)->Void
     let selectCamera:(CameraCaptureDevice)->Void
@@ -287,11 +295,7 @@ final class DesktopCaptureListUI : GenericViewController<HorizontalTableView> {
             
             updateState { current in
                 var current = current
-                if #available(macOS 10.14, *) {
-                    current.access = .init(sharing: screenCaptureAvailable(), camera: AVCaptureDevice.authorizationStatus(for: .video) == .authorized)
-                } else {
-                    current.access = .init(sharing: screenCaptureAvailable(), camera: true)
-                }
+                current.access = .init(sharing: screenCaptureAvailable(), camera: currentCameraAccess())
                 return current
             }
             checkSelected()
