@@ -381,6 +381,7 @@ enum ChatDictationEngineFactory {
             completion(.failure(error))
             return
         }
+#if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             Task {
                 var recognizers: [ChatDictationRecognizer] = []
@@ -398,10 +399,11 @@ enum ChatDictationEngineFactory {
                     completion(result.isEmpty ? .failure(.unavailable) : .success(ChatDictationSession(recognizers: result, source: source)))
                 }
             }
-        } else {
-            let recognizers = identifiers.compactMap { makeRecognizer(identifier: $0, requiresOnDevice: requiresOnDevice) }
-            completion(recognizers.isEmpty ? .failure(.unavailable) : .success(ChatDictationSession(recognizers: recognizers, source: source)))
+            return
         }
+#endif
+        let recognizers = identifiers.compactMap { makeRecognizer(identifier: $0, requiresOnDevice: requiresOnDevice) }
+        completion(recognizers.isEmpty ? .failure(.unavailable) : .success(ChatDictationSession(recognizers: recognizers, source: source)))
     }
 
     private static func plan(selection: String?, chatLanguage: String?, suggestedLanguages: [String] = [], requiresOnDevice: Bool) -> Result<[String], ChatDictationError> {
@@ -630,6 +632,7 @@ private final class ChatDictationSFRecognizer: NSObject, ChatDictationRecognizer
     }
 }
 
+#if compiler(>=6.2)
 @available(macOS 26.0, *)
 private final class ChatDictationAnalyzerRecognizer: ChatDictationRecognizer, @unchecked Sendable {
     let identifier: String
@@ -848,3 +851,4 @@ private final class ChatDictationAnalyzerRecognizer: ChatDictationRecognizer, @u
         }
     }
 }
+#endif

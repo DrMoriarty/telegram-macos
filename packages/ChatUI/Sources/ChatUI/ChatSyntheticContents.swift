@@ -69,8 +69,10 @@ final class ChatSyntheticContents: ChatCustomContentsProtocol {
             if index % 3 == 0 {
                 let values = ChatSyntheticContents.reactionValues
                 let kinds = 1 + index % 4
-                var reactions = (0 ..< kinds).map { offset in
-                    MessageReaction(value: .builtin(values[(index + offset) % values.count]), count: Int32(1 + (index * (offset + 3)) % 17), chosenOrder: nil)
+                var reactions: [MessageReaction] = (0 ..< kinds).map { (offset: Int) -> MessageReaction in
+                    let value = values[(index + offset) % values.count]
+                    let count = Int32(1 + (index * (offset + 3)) % 17)
+                    return MessageReaction(value: .builtin(value), count: count, chosenOrder: nil)
                 }
                 if index % 11 == 0 {
                     reactions.insert(MessageReaction(value: .stars, count: Int32(5 + index % 40), chosenOrder: nil), at: 0)
