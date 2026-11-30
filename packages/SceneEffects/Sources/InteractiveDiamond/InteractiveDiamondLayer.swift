@@ -692,10 +692,14 @@ public final class InteractiveDiamondLayer: MetalEngineSubjectLayer, MetalEngine
     private func updateDynamicRange(highDynamicRange: Bool) {
         guard self.isHighDynamicRange != highDynamicRange else { return }
         self.isHighDynamicRange = highDynamicRange
+#if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             self.contentsHeadroom = highDynamicRange ? 2.2 : 1.0
             self.preferredDynamicRange = highDynamicRange ? .high : .standard
-        } else if #available(macOS 14.0, *) {
+            return
+        }
+#endif
+        if #available(macOS 14.0, *) {
             self.wantsExtendedDynamicRangeContent = highDynamicRange
         }
     }
